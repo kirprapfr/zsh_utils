@@ -3,7 +3,7 @@ use crate::zsh_fs_tools::write_line_zsh;
 pub fn add_to_path(paths: Vec<String>) {
     for path in paths {
         match std::path::Path::new(&path).try_exists() {
-            Ok(true) => match write_line_zsh(&format!("export PATH=\"{path}\" ")) {
+            Ok(true) => match write_line_zsh(&format!("export PATH=\"{path}\":$PATH ")) {
                 Ok(()) => println!("added {path} to path"),
                 Err(err) => eprintln!("Could not update .zshrc: {err}"),
             },
