@@ -1,5 +1,5 @@
 use std::env;
-use std::fs::OpenOptions;
+use std::fs::{OpenOptions, read_to_string, write};
 use std::io::{self, Write};
 use std::path::PathBuf;
 
@@ -15,6 +15,20 @@ pub fn write_line_zsh(line: &str) -> io::Result<()> {
     let mut file = OpenOptions::new().append(true).create(true).open(path)?;
 
     writeln!(file, "{line}")?;
+    Ok(())
+}
+
+pub fn remove_line_zsh(parameter: &str) -> io::Result<()> {
+    let path = get_zsh_path()?;
+    let content = read_to_string(&path)?;
+
+    let filtered: Vec<&str> = content
+        .lines()
+        .filter(|line| !line.contains(parameter))
+        .collect();
+
+    write(path, filtered.join("\n") + "\n")?;
+
     Ok(())
 }
 

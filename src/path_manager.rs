@@ -1,4 +1,4 @@
-use crate::zsh_fs_tools::write_line_zsh;
+use crate::zsh_fs_tools::{remove_line_zsh, write_line_zsh};
 
 pub fn add_to_path(paths: Vec<String>) {
     for path in paths {
@@ -9,6 +9,15 @@ pub fn add_to_path(paths: Vec<String>) {
             },
             Ok(false) => println!("{path} does not exist."),
             Err(err) => eprintln!("Could not check {path}: {err}"),
+        }
+    }
+}
+
+pub fn remove_from_path(paths: Vec<String>) {
+    for path in paths {
+        match remove_line_zsh(&format!("export PATH=\"{path}\":$PATH")) {
+            Ok(()) => println!("removed {path} from path"),
+            Err(err) => eprintln!("Could not update .zshrc: {err}"),
         }
     }
 }
