@@ -1,0 +1,14 @@
+use crate::zsh_fs_tools::write_line_zsh;
+
+pub fn add_to_path(paths: Vec<String>) {
+    for path in paths {
+        match std::path::Path::new(&path).try_exists() {
+            Ok(true) => match write_line_zsh(&format!("export PATH=\"{path}\" ")) {
+                Ok(()) => println!("added {path} to path"),
+                Err(err) => eprintln!("Could not update .zshrc: {err}"),
+            },
+            Ok(false) => println!("{path} does not exist."),
+            Err(err) => eprintln!("Could not check {path}: {err}"),
+        }
+    }
+}
