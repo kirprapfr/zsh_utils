@@ -1,6 +1,7 @@
 use crate::generate_method;
 use crate::zsh_fs_tools;
 use crate::zsh_fs_tools::ManagerTypes;
+use crate::zsh_fs_tools::remove_line_zsh;
 use crate::zsh_fs_tools::write_line_zsh;
 
 generate_method!(
@@ -30,6 +31,19 @@ generate_method!(
             }
             Ok(false) => eprintln!("{zsh_command} is not valid zsh!"),
             Err(err) => eprintln!("Failed to validate zsh: {err}"),
+        }
+    }
+);
+
+generate_method!(
+    remove_alias,
+    args, //each arg is an alias
+    {
+        for arg in args.iter() {
+            match remove_line_zsh(&ManagerTypes::Alias, arg) {
+                Ok(()) => println!("removed {arg}"),
+                Err(e) => eprintln!("failed to reomve {arg}: {e}"),
+            }
         }
     }
 );

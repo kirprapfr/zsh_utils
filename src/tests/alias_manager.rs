@@ -10,11 +10,7 @@ fn test_add_alias() {
 
     let alias_file = home.create_manager_file("alias.zsh", "# existing config\n");
 
-    alias_manager::add_alias(vec![
-        "ll".to_string(),
-        "ls".to_string(),
-        "-la".to_string(),
-    ]);
+    alias_manager::add_alias(vec!["ll".to_string(), "ls".to_string(), "-la".to_string()]);
 
     let content = fs::read_to_string(&alias_file).unwrap();
     assert!(
@@ -82,5 +78,53 @@ fn test_add_alias_requires_name_and_command() {
     assert_eq!(
         content, original,
         "expected missing command not to be added, got:\n{content}"
+    );
+}
+
+#[test]
+fn test_remove_alias() {
+    let _lock = lock_home();
+    let home = TempHome::new("remove_alias");
+
+    let alias_file = home.create_manager_file("alias.zsh", "alias greet=echo hello");
+
+    alias_manager::remove_alias(vec!["greet".to_string()]);
+    let content = fs::read_to_string(&alias_file).unwrap();
+    assert!(
+        !content.contains("alias greet='echo '\\''hello'\\'''"),
+        "expected greet to be gone, got:\n{content}"
+    );
+}
+
+#[test]
+fn test_remove_alias_single_quotes() {
+    let _lock = lock_home();
+    let home = TempHome::new("remove_alias_single_quotes");
+
+    let alias_file = home.create_manager_file("alias.zsh", "alias greet='echo hello'");
+
+    alias_manager::remove_alias(vec!["greet".to_string()]);
+    let content = fs::read_to_string(&alias_file).unwrap();
+    assert!(
+        !content.contains("alias greet='echo '\\''hello'\\'''"),
+        "expected single quotes to be gone, got:\n{content}"
+    );
+}
+
+#[test]
+fn test_remove_nonexistent_alias() {
+    let _lock = lock_home();
+    let home = TempHome::new("remove_nonexistent_alias");
+
+    let original = "alias goodbye='echo bye!'\n";
+    let alias_file = home.create_manager_file("alias.zsh", original);
+
+    alias_manager::remove_alias(vec!["greet".to_string()]);
+
+    let content = fs::read_to_string(&alias_file).unwrap();
+
+    assert_eq!(
+        content, original,
+        "expected config to remain unchanged when removing nonexistent alias"
     );
 }

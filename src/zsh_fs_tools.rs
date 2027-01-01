@@ -48,9 +48,7 @@ pub fn remove_line_zsh(manager: &ManagerTypes, parameter: &str) -> io::Result<()
         .lines()
         .filter(|line| !line.contains(parameter))
         .collect();
-
     write(path, filtered.join("\n") + "\n")?;
-
     Ok(())
 }
 

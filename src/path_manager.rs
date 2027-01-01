@@ -11,7 +11,7 @@ generate_method!(add_to_path, paths, {
                 &format!("export PATH=\"{path}\":$PATH "),
             ) {
                 Ok(()) => println!("added {path} to path"),
-                Err(err) => eprintln!("Could not update .zshrc: {err}"),
+                Err(err) => eprintln!("Could not add {path}: {err}"),
             },
             Ok(false) => println!("{path} does not exist."),
             Err(err) => eprintln!("Could not check {path}: {err}"),
@@ -25,7 +25,7 @@ generate_method!(remove_from_path, paths, {
             &format!("export PATH=\"{path}\":$PATH"),
         ) {
             Ok(()) => println!("removed {path} from path"),
-            Err(err) => eprintln!("Could not update .zshrc: {err}"),
+            Err(err) => eprintln!("Could not remove {path}: {err}"),
         }
     }
 });
