@@ -79,6 +79,38 @@ fn test_ensure_config_files_creates_missing_files() {
 }
 
 #[test]
+fn test_ensure_config_files_adds_init_source_to_zshrc() {
+    let _lock = lock_home();
+    let home = TempHome::new("ensure_config_zshrc");
+
+    let zshrc = home.path().join(".zshrc");
+    fs::write(&zshrc, "export EDITOR=nvim").unwrap();
+
+    zsh_fs_tools::ensure_config_files().expect("ensure_config_files should succeed");
+
+    let content = fs::read_to_string(&zshrc).unwrap();
+    assert_eq!(
+        content,
+        "export EDITOR=nvim\nsource ~/.config/zsh_utils/init.zsh\n"
+    );
+}
+
+#[test]
+fn test_ensure_config_files_does_not_duplicate_zshrc_source() {
+    let _lock = lock_home();
+    let home = TempHome::new("ensure_config_zshrc_no_dup");
+
+    let zshrc = home.path().join(".zshrc");
+    let original = "source ~/.config/zsh_utils/init.zsh\n";
+    fs::write(&zshrc, original).unwrap();
+
+    zsh_fs_tools::ensure_config_files().expect("ensure_config_files should succeed");
+
+    let content = fs::read_to_string(&zshrc).unwrap();
+    assert_eq!(content, original);
+}
+
+#[test]
 fn test_ensure_config_files_preserves_existing_files() {
     let _lock = lock_home();
     let home = TempHome::new("ensure_config_preserves");

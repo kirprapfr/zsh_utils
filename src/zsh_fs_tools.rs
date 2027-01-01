@@ -22,8 +22,11 @@ fn initial_content(manager: &ManagerTypes) -> &'static str {
     }
 }
 
-/// Creates the config directory and any missing manager files.
-/// Existing files are left untouched.
+const INIT_SOURCE_LINE: &str = "source ~/.config/zsh_utils/init.zsh";
+
+/// Creates the config directory and any missing manager files, and makes sure
+/// ~/.zshrc sources init.zsh. Existing files are left untouched apart from
+/// appending the source line to ~/.zshrc when it is missing.
 pub fn ensure_config_files() -> io::Result<()> {
     let dir = get_zsh_path(&ManagerTypes::Init)?
         .parent()
@@ -39,6 +42,31 @@ pub fn ensure_config_files() -> io::Result<()> {
             Err(err) => return Err(err),
         }
     }
+
+    ensure_zshrc_sources_init()?;
+    Ok(())
+}
+
+fn ensure_zshrc_sources_init() -> io::Result<()> {
+    let home = env::var_os("HOME")
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "HOME is not set"))?;
+    let zshrc = PathBuf::from(home).join(".zshrc");
+
+    let content = match read_to_string(&zshrc) {
+        Ok(content) => content,
+        Err(err) if err.kind() == io::ErrorKind::NotFound => String::new(),
+        Err(err) => return Err(err),
+    };
+
+    if content.lines().any(|line| line.trim() == INIT_SOURCE_LINE) {
+        return Ok(());
+    }
+
+    let mut file = OpenOptions::new().append(true).create(true).open(&zshrc)?;
+    if !content.is_empty() && !content.ends_with('\n') {
+        writeln!(file)?;
+    }
+    writeln!(file, "{INIT_SOURCE_LINE}")?;
     Ok(())
 }
 
