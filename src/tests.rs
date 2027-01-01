@@ -160,8 +160,9 @@ fn test_write_line_zsh_fails_when_home_is_unset() {
     // SAFETY: HOME_LOCK ensures no other test is reading or writing HOME.
     unsafe { env::remove_var("HOME") };
 
-    let err = zsh_fs_tools::write_line_zsh("export PATH=\"/tmp\"")
-        .expect_err("write_line_zsh should fail when HOME is unset");
+    let err =
+        zsh_fs_tools::write_line_zsh(&zsh_fs_tools::ManagerTypes::Path, "export PATH=\"/tmp\"")
+            .expect_err("write_line_zsh should fail when HOME is unset");
     assert_eq!(
         err.kind(),
         io::ErrorKind::NotFound,
