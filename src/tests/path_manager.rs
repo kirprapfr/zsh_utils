@@ -280,9 +280,8 @@ fn test_remove_from_path_does_not_remove_prefix_match() {
 
     let short_path = short.to_string_lossy().into_owned();
     let long_path = long.to_string_lossy().into_owned();
-    let existing_content = format!(
-        "export PATH=\"{short_path}\":$PATH\nexport PATH=\"{long_path}\":$PATH\n"
-    );
+    let existing_content =
+        format!("export PATH=\"{short_path}\":$PATH\nexport PATH=\"{long_path}\":$PATH\n");
     let path_file = home.create_manager_file("path.zsh", &existing_content);
 
     path_manager::remove_from_path(vec![short_path.clone()]);
