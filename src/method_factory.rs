@@ -1,6 +1,7 @@
+#[macro_export]
 macro_rules! generate_method {
-    ($name:ident,$action:expression) => {
-        fn $name(args: Vec<String>) {
+    ($name:ident, $args:ident, $action:block) => {
+        pub fn $name($args: Vec<String>) {
             $action
         }
     };

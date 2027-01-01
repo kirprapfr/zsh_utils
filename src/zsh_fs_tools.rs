@@ -3,6 +3,7 @@ use std::env;
 use std::fs::{OpenOptions, read_to_string, write};
 use std::io::{self, Write};
 use std::path::PathBuf;
+use std::process::Command;
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
 
@@ -64,4 +65,10 @@ pub fn backup_zsh_rc() -> std::io::Result<()> {
         println!("Copied {bytes} bytes to {}", backup_path.display());
     }
     Ok(())
+}
+
+pub fn is_valid_zsh(input: &str) -> std::io::Result<bool> {
+    let status = Command::new("zsh").args(["-n", "-c", input]).status()?;
+
+    Ok(status.success())
 }

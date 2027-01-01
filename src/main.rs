@@ -1,3 +1,5 @@
+mod alias_manager;
+pub mod method_factory;
 mod path_manager;
 #[cfg(test)]
 mod tests;
