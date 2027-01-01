@@ -52,11 +52,9 @@ fn main() {
         "backup" => zsh_fs_tools::backup_zsh_rc()
             .unwrap_or_else(|err| panic!("backup_zsh_rc failed: {err}")),
         "help" | "--help" | "-h" => print_help(),
-        "version" | "--version" | "-V" => println!(
-            "{} {}",
-            env!("CARGO_PKG_NAME"),
-            env!("CARGO_PKG_VERSION")
-        ),
+        "version" | "--version" | "-V" => {
+            println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
+        }
         _ => eprintln!("Unknown command: {}", args[1]),
     }
 }

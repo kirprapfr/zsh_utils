@@ -1,5 +1,3 @@
-use std::path;
-
 use crate::generate_method;
 use crate::zsh_fs_tools::{self, remove_line_zsh, write_line_zsh};
 

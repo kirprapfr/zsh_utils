@@ -2,7 +2,13 @@
 name = "zsh_path_manager"
 version = "1.0.0"
 edition = "2024"
+description = "A command-line utility for managing Zsh configuration and aliases"
+license = "Apache-2.0"
+repository = "https://github.com/kirprapfr/zsh_utils"
+readme = "README.md"
+keywords = ["zsh", "cli", "configuration"]
+categories = ["command-line-utilities"]
 
 [dependencies]
-strum = {version = "0.28.0", features=["derive"]}
+strum = { version = "0.28.0", features = ["derive"] }
 strum_macros = "0.28.0"

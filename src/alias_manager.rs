@@ -4,10 +4,6 @@ use crate::zsh_fs_tools::{
     ManagerTypes, get_zsh_path, is_valid_zsh, remove_line_zsh, write_line_zsh,
 };
 
-use std::fs::File;
-use std::io::{BufRead, BufReader, Read};
-use std::path::PathBuf;
-
 generate_method!(
     add_alias,
     args, //arg 0 is what the alias whill be called and the rest is the command
@@ -53,12 +49,12 @@ generate_method!(
 );
 
 #[derive(Debug, PartialEq)]
-struct Alias_Struct {
+struct AliasStruct {
     name: String,
     value: String,
 }
 
-fn parse_aliases(content: &str) -> Vec<Alias_Struct> {
+fn parse_aliases(content: &str) -> Vec<AliasStruct> {
     let mut aliases = Vec::new();
 
     for line in content.lines() {
@@ -74,7 +70,7 @@ fn parse_aliases(content: &str) -> Vec<Alias_Struct> {
 
         let value = value.trim().trim_matches(['\'', '"']);
 
-        aliases.push(Alias_Struct {
+        aliases.push(AliasStruct {
             name: name.to_string(),
             value: value.to_string(),
         });

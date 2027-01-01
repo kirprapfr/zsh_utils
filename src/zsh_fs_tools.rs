@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::env;
 use std::fs::{OpenOptions, read_to_string, write};
 use std::io::{self, Write};
@@ -82,8 +81,8 @@ pub fn remove_line_zsh(manager: &ManagerTypes, parameter: &str) -> io::Result<()
 }
 
 pub fn backup_zsh_rc() -> std::io::Result<()> {
-    for ManagerType in ManagerTypes::iter() {
-        let path = get_zsh_path(&ManagerType)?;
+    for manager_type in ManagerTypes::iter() {
+        let path = get_zsh_path(&manager_type)?;
         let mut backup_path = path.as_os_str().to_os_string();
         backup_path.push(".bckp");
         let backup_path = std::path::PathBuf::from(backup_path);
