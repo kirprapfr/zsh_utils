@@ -128,3 +128,54 @@ fn test_remove_nonexistent_alias() {
         "expected config to remain unchanged when removing nonexistent alias"
     );
 }
+
+#[test]
+fn test_list_alias() {
+    let _lock = lock_home();
+    let home = TempHome::new("list_alias");
+
+    home.create_manager_file("alias.zsh", "alias ll='ls -la'\nalias gs='git status'\n");
+
+    alias_manager::list_alias(vec![]);
+}
+
+#[test]
+fn test_list_alias_specific() {
+    let _lock = lock_home();
+    let home = TempHome::new("list_alias_specific");
+
+    home.create_manager_file("alias.zsh", "alias ll='ls -la'\nalias gs='git status'\n");
+
+    alias_manager::list_alias(vec!["ll".to_string()]);
+}
+
+#[test]
+fn test_list_alias_nonexistent() {
+    let _lock = lock_home();
+    let home = TempHome::new("list_alias_nonexistent");
+
+    home.create_manager_file("alias.zsh", "alias ll='ls -la'\n");
+
+    alias_manager::list_alias(vec!["does_not_exist".to_string()]);
+}
+
+#[test]
+fn test_list_alias_empty_file() {
+    let _lock = lock_home();
+    let _home = TempHome::new("list_alias_empty");
+
+    alias_manager::list_alias(vec![]);
+}
+
+#[test]
+fn test_list_alias_ignores_comments() {
+    let _lock = lock_home();
+    let home = TempHome::new("list_alias_comments");
+
+    home.create_manager_file(
+        "alias.zsh",
+        "# My aliases\nalias ll='ls -la'\n# alias fake='not real'\n",
+    );
+
+    alias_manager::list_alias(vec![]);
+}

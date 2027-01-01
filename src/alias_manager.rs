@@ -1,8 +1,12 @@
 use crate::generate_method;
-use crate::zsh_fs_tools;
-use crate::zsh_fs_tools::ManagerTypes;
-use crate::zsh_fs_tools::remove_line_zsh;
-use crate::zsh_fs_tools::write_line_zsh;
+
+use crate::zsh_fs_tools::{
+    ManagerTypes, get_zsh_path, is_valid_zsh, remove_line_zsh, write_line_zsh,
+};
+
+use std::fs::File;
+use std::io::{BufRead, BufReader, Read};
+use std::path::PathBuf;
 
 generate_method!(
     add_alias,
@@ -20,7 +24,7 @@ generate_method!(
 
         let zsh_command = args[1..].join(" ");
 
-        match zsh_fs_tools::is_valid_zsh(&zsh_command) {
+        match is_valid_zsh(&zsh_command) {
             Ok(true) => {
                 let alias_line = format!("alias {}={}", args[0], single_quote(&zsh_command));
 
@@ -47,3 +51,54 @@ generate_method!(
         }
     }
 );
+
+#[derive(Debug, PartialEq)]
+struct Alias_Struct {
+    name: String,
+    value: String,
+}
+
+fn parse_aliases(content: &str) -> Vec<Alias_Struct> {
+    let mut aliases = Vec::new();
+
+    for line in content.lines() {
+        let Some(rest) = line.trim().strip_prefix("alias ") else {
+            continue;
+        };
+
+        let Some((name, value)) = rest.split_once('=') else {
+            continue;
+        };
+
+        let name = name.trim();
+
+        let value = value.trim().trim_matches(['\'', '"']);
+
+        aliases.push(Alias_Struct {
+            name: name.to_string(),
+            value: value.to_string(),
+        });
+    }
+
+    aliases
+}
+
+generate_method!(list_alias, args, {
+    let Ok(path) = get_zsh_path(&ManagerTypes::Alias) else {
+        eprintln!("Failed to find aliases path");
+        return;
+    };
+
+    let Ok(content) = std::fs::read_to_string(&path) else {
+        eprintln!("Failed to read {}", path.display());
+        return;
+    };
+
+    for alias in parse_aliases(&content) {
+        if !args.is_empty() && !args.iter().any(|arg| arg == &alias.name) {
+            continue;
+        }
+
+        println!("{} = {}", alias.name, alias.value);
+    }
+});

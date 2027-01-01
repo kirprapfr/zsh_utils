@@ -14,7 +14,7 @@ pub enum ManagerTypes {
     Alias,
 }
 
-fn get_zsh_path(manager: &ManagerTypes) -> io::Result<PathBuf> {
+pub fn get_zsh_path(manager: &ManagerTypes) -> io::Result<PathBuf> {
     #![allow(unused)] //prevents warning for manager not being listed
     let manager_file = match manager {
         ManagerTypes::Init => "init.zsh",
