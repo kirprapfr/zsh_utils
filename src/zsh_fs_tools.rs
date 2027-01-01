@@ -14,6 +14,35 @@ pub enum ManagerTypes {
     Alias,
 }
 
+fn initial_content(manager: &ManagerTypes) -> &'static str {
+    match manager {
+        ManagerTypes::Init => {
+            "source ~/.config/zsh_utils/path.zsh\nsource ~/.config/zsh_utils/alias.zsh\n"
+        }
+        ManagerTypes::Path | ManagerTypes::Alias => "",
+    }
+}
+
+/// Creates the config directory and any missing manager files.
+/// Existing files are left untouched.
+pub fn ensure_config_files() -> io::Result<()> {
+    let dir = get_zsh_path(&ManagerTypes::Init)?
+        .parent()
+        .map(PathBuf::from)
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Invalid config path"))?;
+    std::fs::create_dir_all(&dir)?;
+
+    for manager in ManagerTypes::iter() {
+        let path = get_zsh_path(&manager)?;
+        match OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut file) => file.write_all(initial_content(&manager).as_bytes())?,
+            Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(err) => return Err(err),
+        }
+    }
+    Ok(())
+}
+
 pub fn get_zsh_path(manager: &ManagerTypes) -> io::Result<PathBuf> {
     #![allow(unused)] //prevents warning for manager not being listed
     let manager_file = match manager {

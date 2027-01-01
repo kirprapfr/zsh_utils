@@ -65,6 +65,45 @@ fn test_write_line_zsh_appends_to_manager_file() {
 }
 
 #[test]
+fn test_ensure_config_files_creates_missing_files() {
+    let _lock = lock_home();
+    let home = TempHome::new("ensure_config_creates");
+
+    zsh_fs_tools::ensure_config_files().expect("ensure_config_files should succeed");
+
+    let init = fs::read_to_string(home.manager_file("init.zsh")).unwrap();
+    assert!(init.contains("source ~/.config/zsh_utils/path.zsh"));
+    assert!(init.contains("source ~/.config/zsh_utils/alias.zsh"));
+    assert!(home.manager_file("path.zsh").exists());
+    assert!(home.manager_file("alias.zsh").exists());
+}
+
+#[test]
+fn test_ensure_config_files_preserves_existing_files() {
+    let _lock = lock_home();
+    let home = TempHome::new("ensure_config_preserves");
+
+    for (name, content) in [
+        ("init.zsh", "# custom init\n"),
+        ("path.zsh", "export PATH=\"/custom\":$PATH\n"),
+        ("alias.zsh", "alias ll='ls -la'\n"),
+    ] {
+        home.create_manager_file(name, content);
+    }
+
+    zsh_fs_tools::ensure_config_files().expect("ensure_config_files should succeed");
+
+    for (name, content) in [
+        ("init.zsh", "# custom init\n"),
+        ("path.zsh", "export PATH=\"/custom\":$PATH\n"),
+        ("alias.zsh", "alias ll='ls -la'\n"),
+    ] {
+        let actual = fs::read_to_string(home.manager_file(name)).unwrap();
+        assert_eq!(actual, content, "{name} should not be overwritten");
+    }
+}
+
+#[test]
 fn test_write_line_zsh_fails_when_home_is_unset() {
     let _lock = lock_home();
     let _home = TempHome::new("home_unset");
