@@ -18,6 +18,7 @@ fn main() {
     match &args[1][..] {
         "add_path" => path_manager::add_to_path(sub_args),
         "remove_path" => path_manager::remove_from_path(sub_args),
+        "add_alias" => alias_manager::add_alias(sub_args),
         "backup" => zsh_fs_tools::backup_zsh_rc()
             .unwrap_or_else(|err| panic!("backup_zsh_rc failed: {err}")),
         _ => eprintln!("Unknown command: {}", args[1]),
